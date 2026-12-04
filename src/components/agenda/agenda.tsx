@@ -19,6 +19,8 @@ import {
   minutosDelDia,
   PIXELES_POR_HORA,
   posicionEnLinea,
+  siguienteCita,
+  textoFaltante,
 } from "@/lib/agenda";
 import {
   formatoDinero,
@@ -170,6 +172,10 @@ export function Agenda() {
         </div>
       )}
 
+      {!esDueno && fecha === hoy && ahora && citas.data && (
+        <TarjetaSiguiente citas={lista} hora={momentoEnBogota(ahora).hora} alElegir={setSeleccionadaId} />
+      )}
+
       {citas.isPending ? (
         <div aria-busy="true" aria-label="Cargando la agenda" className="flex animate-pulse flex-col gap-3">
           <div className="hidden h-20 rounded-grupo bg-superficie lg:block" />
@@ -292,6 +298,49 @@ function columnasDe(
     }
   }
   return columnas;
+}
+
+/** Solo para el estilista: su próxima cita del día, con cuánto falta (F6). */
+function TarjetaSiguiente({
+  citas,
+  hora,
+  alElegir,
+}: {
+  citas: Cita[];
+  hora: string;
+  alElegir: (id: number) => void;
+}) {
+  const siguiente = siguienteCita(citas, hora);
+  if (!siguiente) {
+    return citas.length > 0 ? (
+      <p className="rounded-grupo bg-superficie p-4 text-cuerpo text-texto-2">No te quedan citas por hoy.</p>
+    ) : null;
+  }
+  const { cita } = siguiente;
+  return (
+    <button
+      type="button"
+      onClick={() => alElegir(cita.id)}
+      aria-label={`Tu siguiente cita: ${cita.clienteNombre}, ${formatoHora(cita.inicio)}`}
+      className="flex items-center justify-between gap-4 rounded-grupo bg-acento-suave p-4 text-left"
+    >
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-rotulo font-semibold text-acento">
+          Tu siguiente cita · {textoFaltante(siguiente)}
+        </span>
+        <span className="truncate text-destacado font-semibold">
+          {formatoHora(cita.inicio)} · {cita.clienteNombre}
+        </span>
+        <span className="truncate text-rotulo text-texto-2">
+          {cita.servicioNombre}
+          {cita.nota ? ` · ${cita.nota}` : ""}
+        </span>
+      </span>
+      <span aria-hidden className="text-acento">
+        ›
+      </span>
+    </button>
+  );
 }
 
 function Cifras({ citas, esDueno }: { citas: Cita[]; esDueno: boolean }) {
@@ -523,7 +572,8 @@ function ListaDia({
                     {cita.clienteNombre}
                   </span>
                   <span className="truncate text-rotulo text-texto-2">
-                    {cita.servicioNombre} · {primerNombre(cita.estilistaNombre)}
+                    {cita.servicioNombre}
+                    {esDueno && ` · ${primerNombre(cita.estilistaNombre)}`}
                   </span>
                 </span>
                 <span
