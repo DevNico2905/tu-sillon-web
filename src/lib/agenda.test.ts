@@ -8,6 +8,8 @@ import {
   minutosDelDia,
   posicionEnLinea,
   puedeRecordar,
+  siguienteCita,
+  textoFaltante,
 } from "./agenda";
 
 function cita(id: number, estado: Cita["estado"], precio: number): Cita {
@@ -95,5 +97,40 @@ describe("enlaceWhatsapp", () => {
     expect(enlaceWhatsapp("+57 300 123 4567", "Hola, Ana: tu cita es mañana")).toBe(
       "https://wa.me/573001234567?text=Hola%2C%20Ana%3A%20tu%20cita%20es%20ma%C3%B1ana",
     );
+  });
+});
+
+describe("siguienteCita", () => {
+  const a = (id: number, estado: Cita["estado"], inicio: string, fin: string): Cita => ({
+    ...cita(id, estado, 0),
+    inicio: `2026-11-23T${inicio}:00`,
+    fin: `2026-11-23T${fin}:00`,
+  });
+  const dia = [
+    a(1, "COMPLETADA", "08:00", "08:45"),
+    a(2, "CANCELADA", "09:00", "09:30"),
+    a(3, "CONFIRMADA", "10:00", "10:45"),
+    a(4, "PENDIENTE", "11:30", "12:00"),
+  ];
+
+  it("salta completadas y canceladas y cuenta los minutos que faltan", () => {
+    const siguiente = siguienteCita(dia, "09:35:10");
+    expect(siguiente?.cita.id).toBe(3);
+    expect(siguiente && textoFaltante(siguiente)).toBe("En 25 min");
+  });
+
+  it("una cita en curso es la siguiente y dice Ahora", () => {
+    const siguiente = siguienteCita(dia, "10:20:00");
+    expect(siguiente).toMatchObject({ enCurso: true, minutos: 0 });
+    expect(siguiente && textoFaltante(siguiente)).toBe("Ahora");
+  });
+
+  it("horas y minutos, y null cuando ya no queda nada", () => {
+    const siguiente = siguienteCita(dia, "10:45:00");
+    expect(siguiente?.cita.id).toBe(4);
+    expect(siguiente && textoFaltante(siguiente)).toBe("En 45 min");
+    expect(textoFaltante({ cita: dia[3], enCurso: false, minutos: 70 })).toBe("En 1 h 10 min");
+    expect(textoFaltante({ cita: dia[3], enCurso: false, minutos: 120 })).toBe("En 2 h");
+    expect(siguienteCita(dia, "12:00:00")).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { obtenerMiSalon } from "@/api/auth";
+import { useNombreSalon, usePendientes } from "@/hooks/use-panel";
 import { puedeVer, seccionesDe } from "@/lib/navegacion-panel";
 import { iniciales } from "@/lib/texto";
 import { cn } from "@/lib/utils";
@@ -20,8 +21,10 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
   const secciones = seccionesDe(usuario.rol);
   const esDueno = usuario.rol === "DUENO";
   const salon = useQuery({ queryKey: ["salon"], queryFn: obtenerMiSalon, enabled: esDueno });
-
-  const nombreSalon = salon.data?.nombre ?? (esDueno ? "" : usuario.nombre);
+  const nombreSalon = useNombreSalon() ?? "";
+  const pendientes = usePendientes();
+  const contador = (destino: string) =>
+    destino === "/panel/solicitudes" && pendientes > 0 ? pendientes : null;
   const activa = (destino: string) => ruta === destino || ruta.startsWith(`${destino}/`);
 
   return (
@@ -41,7 +44,7 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
                 ? salon.data
                   ? `Plan ${salon.data.plan === "PRO" ? "Pro" : "Gratis"}`
                   : " "
-                : "Estilista"}
+                : `Estilista · ${usuario.nombre.split(" ")[0]}`}
             </span>
           </div>
         </div>
@@ -52,13 +55,21 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
               href={seccion.ruta}
               aria-current={activa(seccion.ruta) ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center rounded-control px-3 text-cuerpo",
+                "flex min-h-11 items-center gap-2 rounded-control px-3 text-cuerpo",
                 activa(seccion.ruta)
                   ? "bg-acento-suave font-semibold text-acento"
                   : "text-texto hover:bg-fondo",
               )}
             >
-              {seccion.titulo}
+              <span className="flex-1">{seccion.titulo}</span>
+              {contador(seccion.ruta) !== null && (
+                <span
+                  aria-label={`${contador(seccion.ruta)} pendientes`}
+                  className="min-w-6 rounded-full bg-acento px-2 py-0.5 text-center text-nota font-semibold text-white"
+                >
+                  {contador(seccion.ruta)}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
@@ -97,11 +108,19 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
             href={pestana.ruta}
             aria-current={activa(pestana.ruta) ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-1 items-center justify-center text-rotulo",
+              "flex min-h-14 flex-1 items-center justify-center gap-1.5 text-rotulo",
               activa(pestana.ruta) ? "font-semibold text-acento" : "text-texto-2",
             )}
           >
             {pestana.titulo}
+            {contador(pestana.ruta) !== null && (
+              <span
+                aria-label={`${contador(pestana.ruta)} pendientes`}
+                className="min-w-5 rounded-full bg-acento px-1.5 text-center text-nota leading-5 font-semibold text-white"
+              >
+                {contador(pestana.ruta)}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
