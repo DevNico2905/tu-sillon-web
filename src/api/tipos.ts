@@ -57,3 +57,7 @@ export type SolicitudEditarEstilista = Esquemas["EstilistaActualizacionRequest"]
 export type Cliente = Completo<Esquemas["ClienteResponse"]>;
 export type SolicitudDatosSalon = Esquemas["DatosSalonRequest"];
 export type SolicitudConfiguracion = Esquemas["ConfiguracionRequest"];
+
+/** Solicitud de contacto que dejó el chatbot (R30, R31). */
+export type SolicitudContacto = Completo<Esquemas["SolicitudResponse"]>;
+export type MotivoSolicitud = SolicitudContacto["motivo"];
