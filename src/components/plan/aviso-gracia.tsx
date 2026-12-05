@@ -13,10 +13,13 @@ export function AvisoGracia({ salon, conEnlace = true }: { salon: Salon; conEnla
   if (!salon.enGracia || salon.vigenteHasta === null) return null;
   const limite = formatoFechaLarga(finDeGracia(salon.vigenteHasta)).toLowerCase();
   return (
-    <div role="alert" className="flex flex-col gap-1 bg-peligro-fondo px-5 py-3 text-peligro md:flex-row md:items-center md:justify-between md:px-8">
+    <div
+      role="alert"
+      className="flex flex-col gap-1 bg-peligro-fondo px-5 py-3 text-peligro md:flex-row md:items-center md:justify-between md:px-8"
+    >
       <p className="text-cuerpo">
-        <span className="font-semibold">Tu último pago no pasó.</span> Actualiza tu medio de pago a más tardar el {limite}{" "}
-        para no perder tu plan.
+        <span className="font-semibold">Tu último pago no pasó.</span> Actualiza tu medio de pago a más tardar
+        el {limite} para no perder tu plan.
       </p>
       {conEnlace && (
         <Link href="/panel/plan" className="text-cuerpo font-semibold whitespace-nowrap underline">

@@ -82,7 +82,10 @@ try {
   console.log("\n— Página pública en Gratis");
   await pagina.goto(`${FRONT}/s/${slug}`);
   await visible(pagina.getByRole("heading", { name: `Prueba F5 ${S}` }));
-  revisar((await pagina.getByRole("button", { name: "Preguntar" }).count()) === 0, "en Gratis no se muestra el chat con IA");
+  revisar(
+    (await pagina.getByRole("button", { name: "Preguntar" }).count()) === 0,
+    "en Gratis no se muestra el chat con IA",
+  );
 
   console.log("\n— Entrar y ver el plan");
   await pagina.goto(`${FRONT}/entrar`);
@@ -93,16 +96,25 @@ try {
   await pagina.goto(`${FRONT}/panel/plan`);
   const tuPlan = pagina.getByRole("region", { name: "Tu plan" });
   revisar(await visible(tuPlan.getByText("Gratis", { exact: true })), "el plan actual es Gratis");
-  revisar(await visible(pagina.getByRole("article", { name: "Plan Solo" }).getByText("$39.900 / mes")), "Solo cuesta $39.900 al mes");
+  revisar(
+    await visible(pagina.getByRole("article", { name: "Plan Solo" }).getByText("$39.900 / mes")),
+    "Solo cuesta $39.900 al mes",
+  );
   await pagina.getByRole("button", { name: /^Anual/ }).click();
-  revisar(await visible(pagina.getByRole("article", { name: "Plan Equipo" }).getByText("$799.000 / año")), "Equipo anual cuesta $799.000");
+  revisar(
+    await visible(pagina.getByRole("article", { name: "Plan Equipo" }).getByText("$799.000 / año")),
+    "Equipo anual cuesta $799.000",
+  );
   await pagina.getByRole("button", { name: "Mensual" }).click();
 
   console.log("\n— Prueba gratis");
   await pagina.getByRole("button", { name: "Probar 14 días gratis" }).click();
   revisar(await visible(tuPlan.getByText("Equipo · prueba")), "queda en Equipo · prueba");
   revisar(await visible(tuPlan.getByText(/Te quedan 14 días de prueba/)), "le quedan 14 días");
-  revisar((await pagina.getByRole("button", { name: "Probar 14 días gratis" }).count()) === 0, "la prueba ya no se ofrece");
+  revisar(
+    (await pagina.getByRole("button", { name: "Probar 14 días gratis" }).count()) === 0,
+    "la prueba ya no se ofrece",
+  );
 
   console.log("\n— Contratar Solo con la 4242");
   await pagina.getByRole("article", { name: "Plan Solo" }).getByRole("button", { name: "Contratar" }).click();
@@ -113,68 +125,131 @@ try {
   revisar(await visible(tuPlan.getByText("Solo", { exact: true })), "el plan actual es Solo");
   revisar(await visible(tuPlan.getByText(/VISA •••• 4242/)), "guarda el medio de pago");
   const historial = pagina.getByRole("region", { name: "Historial de cobros" });
-  revisar(await visible(historial.getByText("Suscripción · Solo mensual")), "el historial muestra la suscripción");
+  revisar(
+    await visible(historial.getByText("Suscripción · Solo mensual")),
+    "el historial muestra la suscripción",
+  );
 
   console.log("\n— Subir a Equipo con prorrateo");
-  await pagina.getByRole("article", { name: "Plan Equipo" }).getByRole("button", { name: "Cambiar a este plan" }).click();
+  await pagina
+    .getByRole("article", { name: "Plan Equipo" })
+    .getByRole("button", { name: "Cambiar a este plan" })
+    .click();
   hoja = pagina.getByRole("dialog", { name: "Cambiar de plan" });
   // Pagó Solo hoy: todo el mes es crédito, así que la diferencia es 79.900 − 39.900
-  revisar(await visible(hoja.getByText("Hoy pagas $40.000 y pasas a Equipo mensual desde hoy.")), "la cotización dice $40.000 hoy");
+  revisar(
+    await visible(hoja.getByText("Hoy pagas $40.000 y pasas a Equipo mensual desde hoy.")),
+    "la cotización dice $40.000 hoy",
+  );
   await hoja.getByRole("button", { name: "Pagar $40.000 y cambiar" }).click();
   revisar(await visible(hoja.getByText("¡Listo!"), ESPERA_PAGO), "el cambio se paga");
   await hoja.getByRole("button", { name: "Listo" }).click();
   revisar(await visible(tuPlan.getByText("Equipo", { exact: true })), "el plan actual es Equipo");
-  revisar(await visible(historial.getByText("Cambio de plan · Equipo mensual")), "el historial muestra el cambio de plan");
+  revisar(
+    await visible(historial.getByText("Cambio de plan · Equipo mensual")),
+    "el historial muestra el cambio de plan",
+  );
 
   console.log("\n— Bajar a Solo: se programa");
-  await pagina.getByRole("article", { name: "Plan Solo" }).getByRole("button", { name: "Cambiar a este plan" }).click();
+  await pagina
+    .getByRole("article", { name: "Plan Solo" })
+    .getByRole("button", { name: "Cambiar a este plan" })
+    .click();
   hoja = pagina.getByRole("dialog", { name: "Cambiar de plan" });
-  revisar(await visible(hoja.getByText(/Hoy no pagas nada; ese día se cobran \$39\.900/)), "la cotización dice que hoy no se paga");
+  revisar(
+    await visible(hoja.getByText(/Hoy no pagas nada; ese día se cobran \$39\.900/)),
+    "la cotización dice que hoy no se paga",
+  );
   await hoja.getByRole("button", { name: "Programar el cambio" }).click();
   revisar(await visible(hoja.getByText("Cambio programado")), "queda programado");
   await hoja.getByRole("button", { name: "Listo" }).click();
   revisar(await visible(tuPlan.getByText(/pasas a Solo mensual/)), "Tu plan avisa el cambio programado");
   await tuPlan.getByRole("button", { name: "Cancelar el cambio" }).click();
-  await pagina.getByRole("dialog", { name: "Cancelar el cambio de plan" }).getByRole("button", { name: "Cancelar el cambio" }).click();
+  await pagina
+    .getByRole("dialog", { name: "Cancelar el cambio de plan" })
+    .getByRole("button", { name: "Cancelar el cambio" })
+    .click();
   revisar(
-    await tuPlan.getByText(/pasas a Solo mensual/).waitFor({ state: "detached", timeout: 10_000 }).then(() => true, () => false),
+    await tuPlan
+      .getByText(/pasas a Solo mensual/)
+      .waitFor({ state: "detached", timeout: 10_000 })
+      .then(
+        () => true,
+        () => false,
+      ),
     "cancelar el cambio lo quita",
   );
 
   console.log("\n— Cancelar y reanudar la renovación");
   await tuPlan.getByRole("button", { name: "Cancelar renovación" }).click();
-  await pagina.getByRole("dialog", { name: "Cancelar renovación" }).getByRole("button", { name: "Cancelar renovación" }).click();
+  await pagina
+    .getByRole("dialog", { name: "Cancelar renovación" })
+    .getByRole("button", { name: "Cancelar renovación" })
+    .click();
   revisar(await visible(tuPlan.getByText("No se renueva")), "sin renovación no hay próximo cobro");
-  revisar(await visible(pagina.getByText("Reanuda la renovación para cambiar de plan")), "sin renovación no se puede cambiar de plan");
+  revisar(
+    await visible(pagina.getByText("Reanuda la renovación para cambiar de plan")),
+    "sin renovación no se puede cambiar de plan",
+  );
   await tuPlan.getByRole("button", { name: "Reanudar renovación" }).click();
-  await pagina.getByRole("dialog", { name: "Reanudar renovación" }).getByRole("button", { name: "Reanudar" }).click();
-  revisar(await visible(tuPlan.getByRole("button", { name: "Cancelar renovación" })), "la renovación vuelve a estar activa");
+  await pagina
+    .getByRole("dialog", { name: "Reanudar renovación" })
+    .getByRole("button", { name: "Reanudar" })
+    .click();
+  revisar(
+    await visible(tuPlan.getByRole("button", { name: "Cancelar renovación" })),
+    "la renovación vuelve a estar activa",
+  );
 
   console.log("\n— Pago fallido: aviso en el panel y medio nuevo");
   let conDocker = true;
   try {
     const ayer = new Date(Date.now() - 5 * 36e5 - 864e5).toISOString().slice(0, 10);
-    execFileSync("docker", ["exec", "sillon-postgres", "psql", "-U", "sillon", "-d", "sillon", "-tAc",
-      `update salones set vigente_hasta = '${ayer}' where id = ${Number(salonId)}`]);
+    execFileSync("docker", [
+      "exec",
+      "sillon-postgres",
+      "psql",
+      "-U",
+      "sillon",
+      "-d",
+      "sillon",
+      "-tAc",
+      `update salones set vigente_hasta = '${ayer}' where id = ${Number(salonId)}`,
+    ]);
   } catch {
     conDocker = false;
     omitir("el bloque de pago fallido necesita Docker con sillon-postgres");
   }
   if (conDocker) {
     await pagina.goto(`${FRONT}/panel/agenda`);
-    revisar(await visible(pagina.getByText("Tu último pago no pasó.")), "el panel muestra el aviso de pago fallido");
+    revisar(
+      await visible(pagina.getByText("Tu último pago no pasó.")),
+      "el panel muestra el aviso de pago fallido",
+    );
     await pagina.getByRole("link", { name: "Actualizar medio de pago" }).click();
     await pagina.waitForURL(/\/panel\/plan/);
     await pagina.getByRole("button", { name: "Actualizar medio de pago" }).click();
     hoja = pagina.getByRole("dialog", { name: "Medio de pago" });
     await pagarConTarjeta(hoja, "4242424242424242");
-    revisar(await visible(hoja.getByText("¡Pago aprobado!"), ESPERA_PAGO), "en gracia, el medio nuevo cobra de inmediato");
+    revisar(
+      await visible(hoja.getByText("¡Pago aprobado!"), ESPERA_PAGO),
+      "en gracia, el medio nuevo cobra de inmediato",
+    );
     await hoja.getByRole("button", { name: "Listo" }).click();
     revisar(
-      await pagina.getByText("Tu último pago no pasó.").waitFor({ state: "detached", timeout: 10_000 }).then(() => true, () => false),
+      await pagina
+        .getByText("Tu último pago no pasó.")
+        .waitFor({ state: "detached", timeout: 10_000 })
+        .then(
+          () => true,
+          () => false,
+        ),
       "el aviso desaparece",
     );
-    revisar(await visible(historial.getByText("Renovación · Equipo mensual")), "el historial muestra la renovación");
+    revisar(
+      await visible(historial.getByText("Renovación · Equipo mensual")),
+      "el historial muestra la renovación",
+    );
   }
 } catch (error) {
   fallas++;

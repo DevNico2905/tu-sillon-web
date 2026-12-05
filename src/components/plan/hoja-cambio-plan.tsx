@@ -17,7 +17,9 @@ export type DestinoPlan = { plan: Plan; periodo: Periodo };
 export function HojaCambioPlan({ destino, alCerrar }: { destino: DestinoPlan | null; alCerrar: () => void }) {
   return (
     <Hoja abierta={destino !== null} alCerrar={alCerrar} titulo="Cambiar de plan">
-      {destino && <ContenidoCambio key={`${destino.plan}-${destino.periodo}`} destino={destino} alCerrar={alCerrar} />}
+      {destino && (
+        <ContenidoCambio key={`${destino.plan}-${destino.periodo}`} destino={destino} alCerrar={alCerrar} />
+      )}
     </Hoja>
   );
 }
@@ -78,7 +80,11 @@ function ContenidoCambio({ destino, alCerrar }: { destino: DestinoPlan; alCerrar
         Vas a pasar al plan <span className="font-semibold">{nombreDestino}</span>.
       </p>
       {cotizacion.isPending && (
-        <div aria-busy="true" aria-label="Calculando" className="h-16 animate-pulse rounded-grupo bg-superficie" />
+        <div
+          aria-busy="true"
+          aria-label="Calculando"
+          className="h-16 animate-pulse rounded-grupo bg-superficie"
+        />
       )}
       {cotizacion.isError && (
         <p role="alert" className="text-cuerpo text-peligro">
@@ -90,8 +96,9 @@ function ContenidoCambio({ destino, alCerrar }: { destino: DestinoPlan; alCerrar
           <p className="text-cuerpo font-medium">{textoCotizacion(cotizacion.data)}</p>
           {cotizacion.data.resultado === "INMEDIATO" && cotizacion.data.credito > 0 && (
             <p className="text-nota text-texto-2">
-              {formatoDinero(cotizacion.data.precio)} del plan nuevo menos {formatoDinero(cotizacion.data.credito)} que no
-              alcanzaste a usar de tu plan actual. Se cobra a tu medio guardado.
+              {formatoDinero(cotizacion.data.precio)} del plan nuevo menos{" "}
+              {formatoDinero(cotizacion.data.credito)} que no alcanzaste a usar de tu plan actual. Se cobra a
+              tu medio guardado.
             </p>
           )}
         </div>

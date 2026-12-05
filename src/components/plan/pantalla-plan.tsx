@@ -47,8 +47,12 @@ export function PantallaPlan() {
       <CabeceraPanel titulo="Plan" />
       <div className="flex max-w-3xl flex-col gap-8 px-5 pb-10 md:px-8">
         {(salon.isPending || planes.isPending) && <CargandoLista filas={4} />}
-        {salon.isError && <FalloCarga mensaje={salon.error.message} alReintentar={() => void salon.refetch()} />}
-        {planes.isError && <FalloCarga mensaje={planes.error.message} alReintentar={() => void planes.refetch()} />}
+        {salon.isError && (
+          <FalloCarga mensaje={salon.error.message} alReintentar={() => void salon.refetch()} />
+        )}
+        {planes.isError && (
+          <FalloCarga mensaje={planes.error.message} alReintentar={() => void planes.refetch()} />
+        )}
         {salon.data && planes.data && (
           <>
             <TuPlan
@@ -117,13 +121,15 @@ function TuPlan({
         <div className="flex flex-col gap-1 border-b border-separador px-4 py-4">
           <p className="text-titulo font-bold">{etiquetaPlan(salon)}</p>
           {salon.plan === "GRATIS" && (
-            <p className="text-cuerpo text-texto-2">Agenda, link de reservas, servicios, equipo y clientes. Sin asistente con IA.</p>
+            <p className="text-cuerpo text-texto-2">
+              Agenda, link de reservas, servicios, equipo y clientes. Sin asistente con IA.
+            </p>
           )}
           {salon.enPrueba && salon.vigenteHasta && (
             <p className="text-cuerpo text-texto-2">
               Te quedan {diasRestantes(salon.vigenteHasta, hoy)} días de prueba. El{" "}
-              {formatoFechaLarga(salon.vigenteHasta).toLowerCase()} vuelves a Gratis, sin perder tus datos, si no
-              contratas un plan.
+              {formatoFechaLarga(salon.vigenteHasta).toLowerCase()} vuelves a Gratis, sin perder tus datos, si
+              no contratas un plan.
             </p>
           )}
         </div>
@@ -146,8 +152,9 @@ function TuPlan({
         {salon.planSiguiente && salon.periodoSiguiente && salon.vigenteHasta && (
           <div className="flex flex-col items-start gap-2 border-t border-separador px-4 py-3">
             <p className="text-cuerpo">
-              El {formatoFechaLarga(salon.vigenteHasta).toLowerCase()} es tu último día con {nombrePlan(salon.plan)}. Desde el
-              día siguiente pasas a {nombrePlan(salon.planSiguiente)} {nombrePeriodo(salon.periodoSiguiente)}.
+              El {formatoFechaLarga(salon.vigenteHasta).toLowerCase()} es tu último día con{" "}
+              {nombrePlan(salon.plan)}. Desde el día siguiente pasas a {nombrePlan(salon.planSiguiente)}{" "}
+              {nombrePeriodo(salon.periodoSiguiente)}.
             </p>
             <Boton variante="texto" onClick={() => setConfirmar("cancelar-cambio")}>
               Cancelar el cambio
@@ -272,7 +279,11 @@ function Planes({
     <section className="flex flex-col gap-3" aria-label="Planes">
       <div className="flex items-center justify-between gap-3 px-1">
         <h2 className="text-seccion font-bold">Planes</h2>
-        <div role="group" aria-label="Periodo" className="grid grid-cols-2 gap-1 rounded-control bg-superficie-2 p-1">
+        <div
+          role="group"
+          aria-label="Periodo"
+          className="grid grid-cols-2 gap-1 rounded-control bg-superficie-2 p-1"
+        >
           {(["MENSUAL", "ANUAL"] as const).map((opcion) => (
             <button
               key={opcion}
@@ -311,9 +322,13 @@ function Planes({
             >
               <div className="flex flex-col gap-1">
                 <h3 className="text-destacado font-bold">{plan.nombre}</h3>
-                <p className="text-seccion font-bold">{precio === null ? "$0" : textoPrecio(precio, periodo)}</p>
+                <p className="text-seccion font-bold">
+                  {precio === null ? "$0" : textoPrecio(precio, periodo)}
+                </p>
                 {precio !== null && periodo === "ANUAL" && (
-                  <p className="text-nota text-texto-2">Equivale a {formatoDinero(Math.round(precio / 12))} al mes</p>
+                  <p className="text-nota text-texto-2">
+                    Equivale a {formatoDinero(Math.round(precio / 12))} al mes
+                  </p>
                 )}
               </div>
               <ul className="flex flex-1 flex-col gap-1 text-cuerpo text-texto-2">
@@ -323,7 +338,9 @@ function Planes({
                     ? "Estilistas sin límite"
                     : `${plan.maxEstilistas} estilista${plan.maxEstilistas === 1 ? "" : "s"} activo${plan.maxEstilistas === 1 ? "" : "s"}`}
                 </li>
-                <li>{plan.incluyeIa ? "Asistente con IA en tu página y recordatorios" : "Sin asistente con IA"}</li>
+                <li>
+                  {plan.incluyeIa ? "Asistente con IA en tu página y recordatorios" : "Sin asistente con IA"}
+                </li>
               </ul>
               <div className="flex flex-col gap-2">
                 {ofrecerPrueba && (
@@ -344,13 +361,21 @@ function Planes({
                   </Boton>
                 )}
                 {accion.tipo === "cambiar" && (
-                  <Boton variante="secundario" ancho="completo" onClick={() => alCambiar({ plan: plan.plan, periodo })}>
+                  <Boton
+                    variante="secundario"
+                    ancho="completo"
+                    onClick={() => alCambiar({ plan: plan.plan, periodo })}
+                  >
                     Cambiar a este plan
                   </Boton>
                 )}
-                {accion.tipo === "bloqueado" && <p className="text-center text-nota text-texto-2">{accion.razon}</p>}
+                {accion.tipo === "bloqueado" && (
+                  <p className="text-center text-nota text-texto-2">{accion.razon}</p>
+                )}
                 {accion.tipo === "ninguna" && plan.plan === "GRATIS" && (
-                  <p className="text-center text-nota text-texto-2">Para volver a Gratis, cancela la renovación</p>
+                  <p className="text-center text-nota text-texto-2">
+                    Para volver a Gratis, cancela la renovación
+                  </p>
                 )}
               </div>
             </article>
@@ -368,7 +393,9 @@ function Historial() {
   return (
     <div className="flex flex-col gap-2">
       {cobros.isPending && <CargandoLista filas={2} />}
-      {cobros.isError && <FalloCarga mensaje={cobros.error.message} alReintentar={() => void cobros.refetch()} />}
+      {cobros.isError && (
+        <FalloCarga mensaje={cobros.error.message} alReintentar={() => void cobros.refetch()} />
+      )}
       {cobros.data?.length === 0 && (
         <ListaVacia titulo="Sin cobros todavía" texto="Aquí verás cada pago de tu plan y sus renovaciones." />
       )}
@@ -397,7 +424,9 @@ function FilaCobro({ cobro }: { cobro: Cobro }) {
           {cobro.medioDescripcion ? ` · ${cobro.medioDescripcion}` : ""}
           {cobro.intento > 1 ? ` · intento ${cobro.intento}` : ""}
         </p>
-        {cobro.estado === "RECHAZADO" && cobro.motivo && <p className="text-nota text-peligro">{cobro.motivo}</p>}
+        {cobro.estado === "RECHAZADO" && cobro.motivo && (
+          <p className="text-nota text-peligro">{cobro.motivo}</p>
+        )}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         <p className="text-cuerpo font-semibold">{formatoDinero(cobro.monto)}</p>

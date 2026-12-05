@@ -33,7 +33,8 @@ export type ModoPago =
   /** `cobroInmediato`: lo que se cobra al guardar si el salón está en gracia; null si no se cobra nada. */
   | { tipo: "medio"; cobroInmediato: number | null };
 
-type Paso = { tipo: "formulario" } | { tipo: "nequi" } | { tipo: "cobrando" } | { tipo: "fin"; cobro: Cobro | null };
+type Paso =
+  { tipo: "formulario" } | { tipo: "nequi" } | { tipo: "cobrando" } | { tipo: "fin"; cobro: Cobro | null };
 
 /**
  * Hoja de pago (SPEC-WEB §5.8). La tarjeta y Nequi se tokenizan directo con Wompi;
@@ -54,10 +55,17 @@ function ContenidoPago({ modo, alCerrar }: { modo: ModoPago; alCerrar: () => voi
   const [medio, setMedio] = useState<MedioPago>("CARD");
   const [paso, setPaso] = useState<Paso>({ tipo: "formulario" });
   // Solo para los enlaces de los términos; los tokens de aceptación se piden de nuevo al pagar
-  const aceptacion = useQuery({ queryKey: ["aceptacion"], queryFn: obtenerAceptacion, staleTime: 5 * 60_000 });
+  const aceptacion = useQuery({
+    queryKey: ["aceptacion"],
+    queryFn: obtenerAceptacion,
+    staleTime: 5 * 60_000,
+  });
 
   const pagar = useMutation({
-    mutationFn: async (entrada: { medio: "CARD"; datos: DatosFormularioTarjeta } | { medio: "NEQUI"; datos: DatosFormularioNequi }) => {
+    mutationFn: async (
+      entrada:
+        { medio: "CARD"; datos: DatosFormularioTarjeta } | { medio: "NEQUI"; datos: DatosFormularioNequi },
+    ) => {
       const acep = await obtenerAceptacion();
       let token: string;
       let descripcion: string;
@@ -109,7 +117,9 @@ function ContenidoPago({ modo, alCerrar }: { modo: ModoPago; alCerrar: () => voi
     );
   }
   if (paso.tipo === "cobrando") {
-    return <Espera titulo="Procesando el pago…">Estamos confirmando con Wompi. Puede tardar unos segundos.</Espera>;
+    return (
+      <Espera titulo="Procesando el pago…">Estamos confirmando con Wompi. Puede tardar unos segundos.</Espera>
+    );
   }
   if (paso.tipo === "fin") {
     return (
@@ -141,7 +151,11 @@ function ContenidoPago({ modo, alCerrar }: { modo: ModoPago; alCerrar: () => voi
         </p>
       )}
 
-      <div role="group" aria-label="Medio de pago" className="grid grid-cols-2 gap-1 rounded-control bg-superficie-2 p-1">
+      <div
+        role="group"
+        aria-label="Medio de pago"
+        className="grid grid-cols-2 gap-1 rounded-control bg-superficie-2 p-1"
+      >
         {(["CARD", "NEQUI"] as const).map((opcion) => (
           <button
             key={opcion}
@@ -184,7 +198,8 @@ function ContenidoPago({ modo, alCerrar }: { modo: ModoPago; alCerrar: () => voi
         />
       )}
       <p className="text-nota text-texto-2">
-        Los pagos los procesa Wompi (Bancolombia). Los datos de tu tarjeta van directo a Wompi y Sillón nunca los guarda.
+        Los pagos los procesa Wompi (Bancolombia). Los datos de tu tarjeta van directo a Wompi y Sillón nunca
+        los guarda.
       </p>
     </div>
   );
@@ -203,7 +218,13 @@ interface PropsFormulario<T> {
   alEnviar: (datos: T) => void;
 }
 
-function FormularioTarjeta({ aceptacion, error, pendiente, textoBoton, alEnviar }: PropsFormulario<DatosFormularioTarjeta>) {
+function FormularioTarjeta({
+  aceptacion,
+  error,
+  pendiente,
+  textoBoton,
+  alEnviar,
+}: PropsFormulario<DatosFormularioTarjeta>) {
   const {
     register,
     control,
@@ -252,20 +273,36 @@ function FormularioTarjeta({ aceptacion, error, pendiente, textoBoton, alEnviar 
             />
           </Campo>
           <Campo id="tarjeta-cvc" etiqueta="Código (CVC)" error={errors.cvc?.message}>
-            <Entrada id="tarjeta-cvc" inputMode="numeric" autoComplete="cc-csc" maxLength={4} {...register("cvc")} />
+            <Entrada
+              id="tarjeta-cvc"
+              inputMode="numeric"
+              autoComplete="cc-csc"
+              maxLength={4}
+              {...register("cvc")}
+            />
           </Campo>
         </div>
         <Campo id="tarjeta-titular" etiqueta="Nombre en la tarjeta" error={errors.titular?.message}>
           <Entrada id="tarjeta-titular" autoComplete="cc-name" {...register("titular")} />
         </Campo>
       </Grupo>
-      <Aceptaciones control={control} aceptacion={aceptacion} errores={[errors.terminos?.message, errors.datos?.message]} />
+      <Aceptaciones
+        control={control}
+        aceptacion={aceptacion}
+        errores={[errors.terminos?.message, errors.datos?.message]}
+      />
       <ErrorYBoton error={error} pendiente={pendiente} texto={textoBoton} />
     </form>
   );
 }
 
-function FormularioNequi({ aceptacion, error, pendiente, textoBoton, alEnviar }: PropsFormulario<DatosFormularioNequi>) {
+function FormularioNequi({
+  aceptacion,
+  error,
+  pendiente,
+  textoBoton,
+  alEnviar,
+}: PropsFormulario<DatosFormularioNequi>) {
   const {
     register,
     control,
@@ -284,10 +321,19 @@ function FormularioNequi({ aceptacion, error, pendiente, textoBoton, alEnviar }:
           error={errors.celular?.message}
           ayuda="Te llegará una notificación para aprobar las renovaciones."
         >
-          <Entrada id="nequi-celular" inputMode="numeric" autoComplete="tel-national" {...register("celular")} />
+          <Entrada
+            id="nequi-celular"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            {...register("celular")}
+          />
         </Campo>
       </Grupo>
-      <Aceptaciones control={control} aceptacion={aceptacion} errores={[errors.terminos?.message, errors.datos?.message]} />
+      <Aceptaciones
+        control={control}
+        aceptacion={aceptacion}
+        errores={[errors.terminos?.message, errors.datos?.message]}
+      />
       <ErrorYBoton error={error} pendiente={pendiente} texto={textoBoton} />
     </form>
   );
@@ -363,7 +409,15 @@ function EnlaceExterno({ href, children }: { href: string | undefined; children:
   );
 }
 
-function ErrorYBoton({ error, pendiente, texto }: { error: Error | null; pendiente: boolean; texto: string }) {
+function ErrorYBoton({
+  error,
+  pendiente,
+  texto,
+}: {
+  error: Error | null;
+  pendiente: boolean;
+  texto: string;
+}) {
   return (
     <div className="flex flex-col gap-2">
       {error && (
@@ -381,7 +435,10 @@ function ErrorYBoton({ error, pendiente, texto }: { error: Error | null; pendien
 function Espera({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div aria-live="polite" aria-busy="true" className="flex flex-col items-center gap-3 p-8 text-center">
-      <div aria-hidden className="size-8 animate-spin rounded-full border-2 border-superficie-2 border-t-acento" />
+      <div
+        aria-hidden
+        className="size-8 animate-spin rounded-full border-2 border-superficie-2 border-t-acento"
+      />
       <p className="text-destacado font-semibold">{titulo}</p>
       <p className="text-cuerpo text-texto-2">{children}</p>
     </div>

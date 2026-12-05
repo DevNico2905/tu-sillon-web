@@ -28,7 +28,12 @@ function salon(cambios: Partial<Salon> = {}): Salon {
     telefono: "3001234567",
     plan: "GRATIS",
     creditosIa: 0,
-    configuracion: { horaApertura: "09:00:00", horaCierre: "19:00:00", abreDomingos: false, intervaloMinutos: 30 },
+    configuracion: {
+      horaApertura: "09:00:00",
+      horaCierre: "19:00:00",
+      abreDomingos: false,
+      intervaloMinutos: 30,
+    },
     fechaCreacion: "2026-11-01T10:00:00",
     periodo: null,
     vigenteHasta: null,
@@ -45,7 +50,13 @@ function salon(cambios: Partial<Salon> = {}): Salon {
 }
 
 const soloPagado = (cambios: Partial<Salon> = {}) =>
-  salon({ plan: "SOLO", periodo: "MENSUAL", vigenteHasta: "2026-12-20", renovacionAutomatica: true, ...cambios });
+  salon({
+    plan: "SOLO",
+    periodo: "MENSUAL",
+    vigenteHasta: "2026-12-20",
+    renovacionAutomatica: true,
+    ...cambios,
+  });
 
 describe("etiquetas", () => {
   it("nombra el plan y marca la prueba", () => {
@@ -87,8 +98,12 @@ describe("accionDePlan", () => {
   });
 
   it("en gracia o sin renovación, primero hay que resolver eso", () => {
-    expect(accionDePlan(soloPagado({ vigenteHasta: "2026-12-03" }), "EQUIPO", "MENSUAL", HOY).tipo).toBe("bloqueado");
-    expect(accionDePlan(soloPagado({ renovacionAutomatica: false }), "EQUIPO", "MENSUAL", HOY).tipo).toBe("bloqueado");
+    expect(accionDePlan(soloPagado({ vigenteHasta: "2026-12-03" }), "EQUIPO", "MENSUAL", HOY).tipo).toBe(
+      "bloqueado",
+    );
+    expect(accionDePlan(soloPagado({ renovacionAutomatica: false }), "EQUIPO", "MENSUAL", HOY).tipo).toBe(
+      "bloqueado",
+    );
   });
 });
 
@@ -109,7 +124,15 @@ describe("textoCotizacion", () => {
 
   it("bajada: desde cuándo y cuánto se cobrará", () => {
     expect(
-      textoCotizacion({ ...base, resultado: "PROGRAMADO", plan: "SOLO", precio: 39900, credito: 0, monto: 0, aplicaDesde: "2027-01-04" }),
+      textoCotizacion({
+        ...base,
+        resultado: "PROGRAMADO",
+        plan: "SOLO",
+        precio: 39900,
+        credito: 0,
+        monto: 0,
+        aplicaDesde: "2027-01-04",
+      }),
     ).toBe("Pasas a Solo mensual el lunes 4 de enero. Hoy no pagas nada; ese día se cobran $39.900.");
   });
 });
@@ -145,8 +168,12 @@ describe("tarjeta", () => {
 
 describe("nequi", () => {
   it("acepta un celular colombiano con o sin espacios", () => {
-    expect(esquemaNequi.safeParse({ celular: "399 111 1111", terminos: true, datos: true }).success).toBe(true);
-    expect(esquemaNequi.safeParse({ celular: "1234567890", terminos: true, datos: true }).success).toBe(false);
+    expect(esquemaNequi.safeParse({ celular: "399 111 1111", terminos: true, datos: true }).success).toBe(
+      true,
+    );
+    expect(esquemaNequi.safeParse({ celular: "1234567890", terminos: true, datos: true }).success).toBe(
+      false,
+    );
     expect(descripcionNequi("399 111 1111")).toBe("Nequi •••• 1111");
   });
 });

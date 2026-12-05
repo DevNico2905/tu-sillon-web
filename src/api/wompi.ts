@@ -8,7 +8,9 @@ import { ErrorApi } from "./cliente";
 
 /** La llave pública dice el ambiente: pub_test_ → sandbox, pub_prod_ → producción. */
 export function urlWompi(llavePublica: string): string {
-  return llavePublica.startsWith("pub_prod_") ? "https://production.wompi.co/v1" : "https://sandbox.wompi.co/v1";
+  return llavePublica.startsWith("pub_prod_")
+    ? "https://production.wompi.co/v1"
+    : "https://sandbox.wompi.co/v1";
 }
 
 export interface DatosTarjeta {
@@ -58,7 +60,10 @@ export function mensajeWompi(datos: ErrorWompi): string {
   return "Wompi no aceptó los datos. Revísalos e intenta de nuevo.";
 }
 
-export async function tokenizarTarjeta(llavePublica: string, tarjeta: DatosTarjeta): Promise<TarjetaTokenizada> {
+export async function tokenizarTarjeta(
+  llavePublica: string,
+  tarjeta: DatosTarjeta,
+): Promise<TarjetaTokenizada> {
   const respuesta = await llamar<{ data: { id: string; brand?: string; last_four?: string } }>(
     `${urlWompi(llavePublica)}/tokens/cards`,
     llavePublica,
@@ -91,12 +96,18 @@ export async function tokenizarNequi(
     phone_number: celular,
   });
   for (let i = 0; i < intentos; i++) {
-    const consulta = await llamar<{ data: { status: string } }>(`${base}/tokens/nequi/${creado.data.id}`, llavePublica);
+    const consulta = await llamar<{ data: { status: string } }>(
+      `${base}/tokens/nequi/${creado.data.id}`,
+      llavePublica,
+    );
     if (consulta.data.status === "APPROVED") return creado.data.id;
     if (consulta.data.status === "DECLINED") {
       throw new ErrorApi(409, "Nequi no aprobó la suscripción. Intenta de nuevo y apruébala en tu app.");
     }
     await esperar(intervaloMs);
   }
-  throw new ErrorApi(408, "No vimos la aprobación en Nequi. Abre tu app Nequi, apruébala e intenta de nuevo.");
+  throw new ErrorApi(
+    408,
+    "No vimos la aprobación en Nequi. Abre tu app Nequi, apruébala e intenta de nuevo.",
+  );
 }

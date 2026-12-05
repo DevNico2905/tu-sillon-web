@@ -112,7 +112,9 @@ export function soloDigitos(valor: string): string {
 
 /** "4242424242424242" → "4242 4242 4242 4242" mientras se escribe. */
 export function formatoNumeroTarjeta(valor: string): string {
-  return soloDigitos(valor).slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 ");
+  return soloDigitos(valor)
+    .slice(0, 19)
+    .replace(/(\d{4})(?=\d)/g, "$1 ");
 }
 
 /** "1230" → "12/30" mientras se escribe. */
@@ -159,7 +161,11 @@ export function esquemaTarjeta(hoy: string) {
     numero: z.string().refine(luhnValido, "Revisa el número de la tarjeta"),
     vencimiento: z.string().refine((v) => vencimientoValido(v, hoy), "Revisa la fecha (MM/AA)"),
     cvc: z.string().regex(/^\d{3,4}$/, "3 o 4 dígitos"),
-    titular: z.string().trim().min(5, "Escribe el nombre como aparece en la tarjeta").max(60, "Máximo 60 caracteres"),
+    titular: z
+      .string()
+      .trim()
+      .min(5, "Escribe el nombre como aparece en la tarjeta")
+      .max(60, "Máximo 60 caracteres"),
     ...aceptaciones,
   });
 }
