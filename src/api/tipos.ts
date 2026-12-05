@@ -41,7 +41,13 @@ export type Rol = RespuestaAuth["rol"];
 export type Usuario = Pick<RespuestaAuth, "usuarioId" | "nombre" | "rol" | "salonId" | "salonSlug">;
 export type SolicitudLogin = Esquemas["LoginRequest"];
 export type SolicitudRegistro = Esquemas["RegistroRequest"];
-export type Salon = Completo<Esquemas["SalonResponse"]>;
+/** En GRATIS no hay periodo ni vigencia; el medio, el próximo cobro y el cambio programado pueden no existir (R45 a R54). */
+export type Salon = ConNulos<
+  Completo<Esquemas["SalonResponse"]>,
+  "periodo" | "vigenteHasta" | "medioPago" | "proximoCobro" | "planSiguiente" | "periodoSiguiente"
+>;
+export type Plan = Salon["plan"];
+export type Periodo = NonNullable<Salon["periodo"]>;
 
 export type EstadoCita = Cita["estado"];
 export type SolicitudCambioEstado = Esquemas["CambioEstadoRequest"];
@@ -61,3 +67,26 @@ export type SolicitudConfiguracion = Esquemas["ConfiguracionRequest"];
 /** Solicitud de contacto que dejó el chatbot (R30, R31). */
 export type SolicitudContacto = Completo<Esquemas["SolicitudResponse"]>;
 export type MotivoSolicitud = SolicitudContacto["motivo"];
+
+/** Planes publicados (R45). En GRATIS no hay precios; sin límite de estilistas, maxEstilistas es null. */
+export type PlanPublico = ConNulos<
+  Completo<Esquemas["PlanResponse"]>,
+  "precioMensual" | "precioAnual" | "maxEstilistas"
+>;
+export type Aceptacion = Completo<Esquemas["AceptacionResponse"]>;
+export type MedioPago = Esquemas["SuscripcionRequest"]["medio"];
+export type SolicitudSuscripcion = Esquemas["SuscripcionRequest"];
+export type SolicitudMedio = Esquemas["MedioPagoRequest"];
+export type SolicitudCambioPlan = Esquemas["CambioPlanRequest"];
+export type Cobro = ConNulos<
+  Completo<Esquemas["CobroResponse"]>,
+  "medioDescripcion" | "motivo" | "fechaResolucion"
+>;
+export type OrigenCobro = Cobro["origen"];
+export type EstadoCobro = Cobro["estado"];
+export type CambioPlan = Omit<Completo<Esquemas["CambioPlanResponse"]>, "cobro" | "salon"> & {
+  cobro: Cobro | null;
+  salon: Salon;
+};
+export type CambioMedio = { salon: Salon; cobro: Cobro | null };
+export type Cotizacion = Completo<Esquemas["CotizacionCambioResponse"]>;

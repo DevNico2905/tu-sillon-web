@@ -3,7 +3,7 @@
  * Los componentes nunca llaman a fetch directo: todo pasa por `peticion`.
  */
 
-export type MetodoHttp = "GET" | "POST" | "PUT" | "PATCH";
+export type MetodoHttp = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Error de la API ya traducido. `codigo` 0 significa que no hubo respuesta (sin conexión). */
 export class ErrorApi extends Error {

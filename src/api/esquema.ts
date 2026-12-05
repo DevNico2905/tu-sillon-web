@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pagos/medio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["cambiarMedio"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/estilistas/{id}": {
         parameters: {
             query?: never;
@@ -61,6 +77,22 @@ export interface paths {
         };
         get?: never;
         put: operations["actualizar_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/salones/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["asignarPlan"];
         post?: never;
         delete?: never;
         options?: never;
@@ -141,14 +173,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["suscripcion"];
+        post: operations["suscribir"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/pagos/creditos": {
+    "/api/pagos/suscripcion/reanudar": {
         parameters: {
             query?: never;
             header?: never;
@@ -157,7 +189,71 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["creditos"];
+        post: operations["reanudarRenovacion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/suscripcion/cancelar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelarRenovacion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/prueba": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["iniciarPrueba"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/cambio-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cambiarPlan"];
+        delete: operations["cancelarCambioPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/cambio-plan/cotizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cotizarCambioPlan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -278,6 +374,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pagos/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["correrJobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/solicitudes/{id}/atendida": {
         parameters: {
             query?: never;
@@ -358,14 +470,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/pagos/resultado": {
+    "/api/publico/planes": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["resultado"];
+        get: operations["listar_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/cobros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cobros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/cobros/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cobro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pagos/aceptacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["aceptacion"];
         put?: never;
         post?: never;
         delete?: never;
@@ -381,7 +541,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -454,12 +614,27 @@ export interface components {
             direccion?: string;
             telefono?: string;
             /** @enum {string} */
-            plan?: "GRATIS" | "PRO";
+            plan?: "GRATIS" | "SOLO" | "EQUIPO";
             /** Format: int32 */
             creditosIa?: number;
             configuracion?: components["schemas"]["ConfiguracionResponse"];
             /** Format: date-time */
             fechaCreacion?: string;
+            /** @enum {string} */
+            periodo?: "MENSUAL" | "ANUAL";
+            /** Format: date */
+            vigenteHasta?: string;
+            enPrueba?: boolean;
+            pruebaUsada?: boolean;
+            renovacionAutomatica?: boolean;
+            medioPago?: string;
+            enGracia?: boolean;
+            /** Format: date */
+            proximoCobro?: string;
+            /** @enum {string} */
+            planSiguiente?: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodoSiguiente?: "MENSUAL" | "ANUAL";
         };
         ConfiguracionRequest: {
             /** Format: time-local */
@@ -469,6 +644,43 @@ export interface components {
             abreDomingos: boolean;
             /** Format: int32 */
             intervaloMinutos: number;
+        };
+        MedioPagoRequest: {
+            /** @enum {string} */
+            medio: "CARD" | "NEQUI";
+            token: string;
+            aceptacion: string;
+            aceptacionDatos: string;
+            descripcionMedio?: string;
+        };
+        CambioMedioResponse: {
+            salon?: components["schemas"]["SalonResponse"];
+            cobro?: components["schemas"]["CobroResponse"];
+        };
+        CobroResponse: {
+            /** Format: int64 */
+            id?: number;
+            referencia?: string;
+            /** @enum {string} */
+            plan?: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodo?: "MENSUAL" | "ANUAL";
+            /** Format: int32 */
+            monto?: number;
+            /** @enum {string} */
+            medio?: "CARD" | "NEQUI";
+            medioDescripcion?: string;
+            /** @enum {string} */
+            estado?: "PENDIENTE" | "APROBADO" | "RECHAZADO";
+            motivo?: string;
+            /** Format: date-time */
+            fechaCreacion?: string;
+            /** Format: date-time */
+            fechaResolucion?: string;
+            /** @enum {string} */
+            origen?: "SUSCRIPCION" | "RENOVACION" | "CAMBIO_PLAN";
+            /** Format: int32 */
+            intento?: number;
         };
         EstilistaActualizacionRequest: {
             nombre: string;
@@ -484,6 +696,14 @@ export interface components {
             activo?: boolean;
             servicios?: string[];
             servicioIds?: number[];
+        };
+        AsignarPlanRequest: {
+            /** @enum {string} */
+            plan: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodo?: "MENSUAL" | "ANUAL";
+            /** Format: date */
+            vigenteHasta?: string;
         };
         CitaRequest: {
             clienteNombre: string;
@@ -553,13 +773,47 @@ export interface components {
         };
         WebhookResponse: {
             recibido?: boolean;
-            procesado?: boolean;
+            aplicado?: boolean;
         };
-        PagoResponse: {
+        SuscripcionRequest: {
             /** @enum {string} */
-            tipo?: "SUSCRIPCION_PRO" | "PAQUETE_CREDITOS";
-            sesionId?: string;
-            urlPago?: string;
+            plan: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodo: "MENSUAL" | "ANUAL";
+            /** @enum {string} */
+            medio: "CARD" | "NEQUI";
+            token: string;
+            aceptacion: string;
+            aceptacionDatos: string;
+            descripcionMedio?: string;
+        };
+        CambioPlanRequest: {
+            /** @enum {string} */
+            plan: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodo: "MENSUAL" | "ANUAL";
+        };
+        CambioPlanResponse: {
+            /** @enum {string} */
+            resultado?: "INMEDIATO" | "PROGRAMADO";
+            cobro?: components["schemas"]["CobroResponse"];
+            salon?: components["schemas"]["SalonResponse"];
+        };
+        CotizacionCambioResponse: {
+            /** @enum {string} */
+            resultado?: "INMEDIATO" | "PROGRAMADO";
+            /** @enum {string} */
+            plan?: "GRATIS" | "SOLO" | "EQUIPO";
+            /** @enum {string} */
+            periodo?: "MENSUAL" | "ANUAL";
+            /** Format: int32 */
+            precio?: number;
+            /** Format: int32 */
+            credito?: number;
+            /** Format: int32 */
+            monto?: number;
+            /** Format: date */
+            aplicaDesde?: string;
         };
         EstilistaRequest: {
             nombre: string;
@@ -605,6 +859,20 @@ export interface components {
             email: string;
             password: string;
         };
+        ResumenCobrosResponse: {
+            /** Format: int32 */
+            pendientesResueltos?: number;
+            /** Format: int32 */
+            renovacionesIntentadas?: number;
+            /** Format: int32 */
+            aprobadas?: number;
+            /** Format: int32 */
+            rechazadas?: number;
+            /** Format: int32 */
+            enProceso?: number;
+            /** Format: int32 */
+            vencidos?: number;
+        };
         SolicitudResponse: {
             /** Format: int64 */
             id?: number;
@@ -636,6 +904,7 @@ export interface components {
             abreDomingos?: boolean;
             servicios?: components["schemas"]["ServicioResponse"][];
             estilistas?: components["schemas"]["EstilistaPublicoResponse"][];
+            chatIa?: boolean;
         };
         EstilistaPublicoResponse: {
             /** Format: int64 */
@@ -652,9 +921,24 @@ export interface components {
             duracionMinutos?: number;
             horariosLibres?: string[];
         };
-        ResultadoPagoResponse: {
-            estado?: string;
-            mensaje?: string;
+        PlanResponse: {
+            /** @enum {string} */
+            plan?: "GRATIS" | "SOLO" | "EQUIPO";
+            nombre?: string;
+            /** Format: int32 */
+            precioMensual?: number;
+            /** Format: int32 */
+            precioAnual?: number;
+            /** Format: int32 */
+            maxEstilistas?: number;
+            incluyeIa?: boolean;
+        };
+        AceptacionResponse: {
+            llavePublica?: string;
+            aceptacion?: string;
+            enlaceTerminos?: string;
+            aceptacionDatos?: string;
+            enlaceDatos?: string;
         };
         ClienteResponse: {
             /** Format: int64 */
@@ -765,6 +1049,30 @@ export interface operations {
             };
         };
     };
+    cambiarMedio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MedioPagoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CambioMedioResponse"];
+                };
+            };
+        };
+    };
     actualizar_1: {
         parameters: {
             query?: never;
@@ -787,6 +1095,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EstilistaResponse"];
+                };
+            };
+        };
+    };
+    asignarPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsignarPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalonResponse"];
                 };
             };
         };
@@ -891,7 +1225,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "Stripe-Signature"?: string;
+                "X-Event-Checksum"?: string;
             };
             path?: never;
             cookie?: never;
@@ -913,14 +1247,18 @@ export interface operations {
             };
         };
     };
-    suscripcion: {
+    suscribir: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuscripcionRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -928,12 +1266,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PagoResponse"];
+                    "*/*": components["schemas"]["CobroResponse"];
                 };
             };
         };
     };
-    creditos: {
+    reanudarRenovacion: {
         parameters: {
             query?: never;
             header?: never;
@@ -948,7 +1286,115 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PagoResponse"];
+                    "*/*": components["schemas"]["SalonResponse"];
+                };
+            };
+        };
+    };
+    cancelarRenovacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalonResponse"];
+                };
+            };
+        };
+    };
+    iniciarPrueba: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalonResponse"];
+                };
+            };
+        };
+    };
+    cambiarPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CambioPlanResponse"];
+                };
+            };
+        };
+    };
+    cancelarCambioPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalonResponse"];
+                };
+            };
+        };
+    };
+    cotizarCambioPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CotizacionCambioResponse"];
                 };
             };
         };
@@ -1155,6 +1601,26 @@ export interface operations {
             };
         };
     };
+    correrJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResumenCobrosResponse"];
+                };
+            };
+        };
+    };
     marcarAtendida: {
         parameters: {
             query?: never;
@@ -1271,11 +1737,9 @@ export interface operations {
             };
         };
     };
-    resultado: {
+    listar_3: {
         parameters: {
-            query: {
-                estado: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -1288,12 +1752,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ResultadoPagoResponse"];
+                    "*/*": components["schemas"]["PlanResponse"][];
                 };
             };
         };
     };
-    listar_3: {
+    cobros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CobroResponse"][];
+                };
+            };
+        };
+    };
+    cobro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CobroResponse"];
+                };
+            };
+        };
+    };
+    aceptacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AceptacionResponse"];
+                };
+            };
+        };
+    };
+    listar_4: {
         parameters: {
             query?: never;
             header?: never;

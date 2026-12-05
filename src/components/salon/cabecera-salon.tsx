@@ -20,7 +20,10 @@ export function CabeceraSalon({ catalogo }: { catalogo: Catalogo }) {
         </p>
         <p className="text-nota text-texto-2">{catalogo.horario}</p>
       </div>
-      <ChatSalon slug={catalogo.slug} salonNombre={catalogo.nombre} telefono={catalogo.telefono} />
+      {/* El chat con IA es de los planes pagos (R45): en Gratis no se muestra */}
+      {catalogo.chatIa && (
+        <ChatSalon slug={catalogo.slug} salonNombre={catalogo.nombre} telefono={catalogo.telefono} />
+      )}
     </header>
   );
 }

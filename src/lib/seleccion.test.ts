@@ -21,6 +21,7 @@ const CATALOGO: Catalogo = {
   horaApertura: "08:00:00",
   horaCierre: "19:00:00",
   abreDomingos: false,
+  chatIa: true,
   servicios: [
     { id: 1, nombre: "Corte clásico", descripcion: null, duracionMinutos: 45, precio: 35000, activo: true },
     { id: 2, nombre: "Barba", descripcion: "Perfilado", duracionMinutos: 30, precio: 20000, activo: true },
