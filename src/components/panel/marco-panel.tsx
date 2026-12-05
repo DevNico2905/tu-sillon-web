@@ -5,8 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { obtenerMiSalon } from "@/api/auth";
+import { AvisoGracia } from "@/components/plan/aviso-gracia";
 import { useNombreSalon, usePendientes } from "@/hooks/use-panel";
 import { puedeVer, seccionesDe } from "@/lib/navegacion-panel";
+import { etiquetaPlan } from "@/lib/plan";
 import { iniciales } from "@/lib/texto";
 import { cn } from "@/lib/utils";
 import { useSesion } from "@/sesion/proveedor-sesion";
@@ -42,7 +44,7 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
             <span className="text-nota text-texto-2">
               {esDueno
                 ? salon.data
-                  ? `Plan ${salon.data.plan === "PRO" ? "Pro" : "Gratis"}`
+                  ? `Plan ${etiquetaPlan(salon.data)}`
                   : " "
                 : `Estilista · ${usuario.nombre.split(" ")[0]}`}
             </span>
@@ -86,6 +88,8 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
+        {/* Pago fallido (R52): en todo el panel, menos en la pantalla de plan, que ya lo muestra con su botón */}
+        {salon.data && !activa("/panel/plan") && <AvisoGracia salon={salon.data} />}
         {puedeVer(usuario.rol, ruta) ? (
           children
         ) : (

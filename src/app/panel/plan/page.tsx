@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { PantallaPronto } from "@/components/panel/pantalla-pronto";
+import { PantallaPlan } from "@/components/plan/pantalla-plan";
 
 export const metadata: Metadata = { title: "Plan" };
 
 export default function Pagina() {
-  return (
-    <PantallaPronto
-      titulo="Plan"
-      ticket="F5"
-      descripcion="Aquí vas a ver tu plan y cambiarlo. Estamos definiendo los planes nuevos."
-    />
-  );
+  return <PantallaPlan />;
 }
